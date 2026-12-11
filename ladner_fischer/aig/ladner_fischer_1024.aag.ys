@@ -1,0 +1,15 @@
+# Verilog -> AIG (ASCII AIGER).  No `abc`/`synth`: we want the adder's STRUCTURE preserved,
+# otherwise the optimizer would rewrite the prefix tree before we verify it.
+read_verilog -sv /home/nishanth/work/prefix_adder_pfv/prefix_adder_pfv/ladner_fischer/script/../rtl/ladner_fischer_1024.v
+hierarchy -check -top pfx_adder
+proc
+flatten
+opt_expr
+opt_clean
+techmap            ; # word-level cells -> $_AND_/$_OR_/$_XOR_/$_NOT_ ...
+opt_expr
+opt_clean
+aigmap             ; # everything -> $_AND_ + $_NOT_
+opt_clean
+stat
+write_aiger -ascii -symbols /home/nishanth/work/prefix_adder_pfv/prefix_adder_pfv/ladner_fischer/script/../aig/ladner_fischer_1024.aag
